@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Elite Tracker</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body { -webkit-font-smoothing: antialiased; }
+    .glass { background: rgba(10,10,20,0.65); backdrop-filter: blur(18px); }
+    .card { border-radius: 22px; }
+    .glow { box-shadow: 0 0 30px rgba(99,102,241,0.35); }
+    .tab-active { background: rgba(255,255,255,0.15); }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-black via-indigo-950 to-black h-[100dvh] w-screen overflow-hidden text-white">
+
+<div class="h-full w-full flex flex-col glass border border-white/10">
+
+  <!-- HEADER -->
+  <div class="p-5 pt-[max(20px,env(safe-area-inset-top))]">
+    <h1 class="text-2xl font-bold">Good morning, Champion 👑</h1>
+    <p class="text-gray-400 text-sm">Build momentum. Stack results. Stay consistent.</p>
+  </div>
+
+  <!-- TABS -->
+  <div class="mx-4 mb-3 flex rounded-2xl overflow-hidden bg-white/10">
+    <button onclick="showPage('home')" id="tab-home" class="flex-1 p-3 tab-active">Home</button>
+    <button onclick="showPage('update')" id="tab-update" class="flex-1 p-3">Update</button>
+    <button onclick="showPage('stats')" id="tab-stats" class="flex-1 p-3">Stats</button>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="flex-1 overflow-y-auto px-4 pb-10 space-y-4">
+
+    <!-- HOME -->
+    <div id="homePage" class="space-y-4">
+
+      <!-- POINTS CARD -->
+      <div class="p-5 card bg-gradient-to-r from-indigo-600 to-blue-500 glow">
+        <div class="flex justify-between text-sm">
+          <span>Points</span>
+          <span id="pointsPercent">0%</span>
+        </div>
+        <div class="text-4xl font-bold" id="pointsDisplay">0</div>
+        <div class="w-full h-2 bg-white/20 rounded-full mt-3">
+          <div id="pointsBar" class="h-2 bg-white rounded-full" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- CASES CARD -->
+      <div class="p-5 card bg-gradient-to-r from-emerald-500 to-green-400 glow">
+        <div class="flex justify-between text-sm">
+          <span>Cases</span>
+          <span id="casesPercent">0%</span>
+        </div>
+        <div class="text-4xl font-bold" id="casesDisplay">0</div>
+        <div class="w-full h-2 bg-white/20 rounded-full mt-3">
+          <div id="casesBar" class="h-2 bg-white rounded-full" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- PREMIUM CARD -->
+      <div class="p-5 card bg-gradient-to-r from-purple-600 to-fuchsia-500 glow">
+        <p class="text-sm text-white/80">Life Premium</p>
+        <div class="text-3xl font-bold" id="premiumDisplay">$0</div>
+        <p class="text-xs text-white/70 mt-1">$1,000 = 500 points</p>
+      </div>
+
+      <div class="text-center text-xs text-gray-400" id="motivation"></div>
+
+    </div>
+
+    <!-- UPDATE -->
+    <div id="updatePage" class="hidden space-y-4">
+
+      <div class="p-5 card bg-white/10">
+        <p class="mb-2 font-semibold">Add Life Premium</p>
+        <input id="premiumInput" type="number" placeholder="$ Enter amount"
+          class="w-full p-4 rounded-xl bg-black/40 border border-white/10" />
+
+        <div class="grid grid-cols-3 gap-2 mt-3">
+          <button onclick="quickPremium(1000)" class="bg-white/10 p-2 rounded-xl">+1K</button>
+          <button onclick="quickPremium(5000)" class="bg-white/10 p-2 rounded-xl">+5K</button>
+          <button onclick="quickPremium(10000)" class="bg-white/10 p-2 rounded-xl">+10K</button>
+        </div>
+
+        <button onclick="addPremium()" class="w-full mt-3 bg-indigo-600 p-3 rounded-xl">Add Premium</button>
+      </div>
+
+      <div class="p-5 card bg-white/10">
+        <p class="mb-2 font-semibold">Add Cases</p>
+        <input id="casesInput" type="number" placeholder="Number of cases"
+          class="w-full p-4 rounded-xl bg-black/40 border border-white/10" />
+        <button onclick="addCases()" class="w-full mt-3 bg-emerald-500 p-3 rounded-xl">Add Cases</button>
+      </div>
+
+      <button onclick="resetData()" class="w-full bg-red-600 p-3 rounded-xl card">Reset Everything</button>
+
+    </div>
+
+    <!-- STATS -->
+    <div id="statsPage" class="hidden space-y-4">
+
+      <div class="p-5 card bg-white/10">
+        <p class="font-semibold mb-2">Weekly Progress</p>
+        <canvas id="weeklyChart"></canvas>
+      </div>
+
+      <div class="p-5 card bg-white/10">
+        <p class="font-semibold mb-2">Monthly Progress</p>
+        <canvas id="monthlyChart"></canvas>
+      </div>
+
+      <div class="p-5 card bg-white/10">
+        <p class="font-semibold mb-2">Breakdown</p>
+        <div class="text-sm text-gray-300 space-y-2">
+          <div class="flex justify-between"><span>Total Points</span><span id="bp">0</span></div>
+          <div class="flex justify-between"><span>Total Cases</span><span id="bc">0</span></div>
+          <div class="flex justify-between"><span>Total Premium</span><span id="bpr">$0</span></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+let totalPoints = 0;
+let totalCases = 0;
+let totalPremium = 0;
+
+function setTab(t){
+  document.querySelectorAll("#tab-home,#tab-update,#tab-stats").forEach(e=>e.classList.remove("tab-active"));
+  document.getElementById("tab-"+t).classList.add("tab-active");
+}
+
+function showPage(page){
+  document.getElementById('homePage').classList.add('hidden');
+  document.getElementById('updatePage').classList.add('hidden');
+  document.getElementById('statsPage').classList.add('hidden');
+
+  document.getElementById(page+'Page').classList.remove('hidden');
+  setTab(page);
+
+  if(page==='stats') renderCharts();
+}
+
+function loadData(){
+  totalPoints = +localStorage.getItem('points') || 0;
+  totalCases = +localStorage.getItem('cases') || 0;
+  totalPremium = +localStorage.getItem('premium') || 0;
+  updateUI();
+}
+
+function save(){
+  localStorage.setItem('points', totalPoints);
+  localStorage.setItem('cases', totalCases);
+  localStorage.setItem('premium', totalPremium);
+}
+
+function addPremium(){
+  let v = +document.getElementById('premiumInput').value || 0;
+  totalPremium += v;
+  totalPoints += Math.floor((v/1000)*500);
+  save(); updateUI();
+}
+
+function quickPremium(v){
+  totalPremium += v;
+  totalPoints += Math.floor((v/1000)*500);
+  save(); updateUI();
+}
+
+function addCases(){
+  let v = +document.getElementById('casesInput').value || 0;
+  totalCases += v;
+  save(); updateUI();
+}
+
+function updateUI(){
+  let p = Math.min((totalPoints/50000)*100,100);
+  let c = Math.min((totalCases/40)*100,100);
+
+  document.getElementById('pointsDisplay').innerText = Math.round(totalPoints);
+  document.getElementById('casesDisplay').innerText = totalCases;
+  document.getElementById('premiumDisplay').innerText = '$'+totalPremium.toLocaleString();
+
+  document.getElementById('pointsPercent').innerText = p.toFixed(1)+'%';
+  document.getElementById('casesPercent').innerText = c.toFixed(1)+'%';
+
+  document.getElementById('pointsBar').style.width = p+'%';
+  document.getElementById('casesBar').style.width = c+'%';
+
+  document.getElementById('bp').innerText = totalPoints;
+  document.getElementById('bc').innerText = totalCases;
+  document.getElementById('bpr').innerText = '$'+totalPremium.toLocaleString();
+}
+
+let weeklyChart, monthlyChart;
+
+function renderCharts(){
+  if(weeklyChart) weeklyChart.destroy();
+  if(monthlyChart) monthlyChart.destroy();
+
+  weeklyChart = new Chart(document.getElementById('weeklyChart'),{
+    type:'line',
+    data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{data:Array.from({length:7},()=>Math.random()*10000),borderColor:'#fff',tension:0.4}]},
+  });
+
+  monthlyChart = new Chart(document.getElementById('monthlyChart'),{
+    type:'bar',
+    data:{labels:['W1','W2','W3','W4'],datasets:[{data:Array.from({length:4},()=>Math.random()*40000),backgroundColor:'rgba(99,102,241,0.6)'}]},
+  });
+}
+
+function resetData(){
+  if(confirm('Reset everything?')){
+    totalPoints=0; totalCases=0; totalPremium=0;
+    save(); updateUI();
+  }
+}
+
+window.onload=loadData;
+</script>
+
+</body>
+</html>
